@@ -1,4 +1,6 @@
-# njdig-discord-rs
+# [njdig-discord-rs](https://github.com/hueNET-llc/njdig-discord-rs)
+[![GitHub Workflow Status](https://img.shields.io/github/actions/workflow/status/huenet-llc/njdig-discord-rs/master.yml?branch=master)](https://github.com/huenet-llc/njdig-discord-rs/actions/workflows/master.yml)
+[![Docker Image Version (latest by date)](https://img.shields.io/docker/v/rafaelwastaken/njdig-discord-rs)](https://hub.docker.com/r/rafaelwastaken/njdig-discord-rs)
 
 Rust service that scrapes [NJ ITIC (`nj.itic.occinc.com`)](https://nj.itic.occinc.com/ticketSearchAndStatus?db=NJ#) for new dig requests, fetches full ticket details (`SearchByStateTicketView`), and posts rich embeds to a Discord webhook.
 
@@ -38,7 +40,7 @@ docker run -d \
   -e FILTER_HEADERS="1,0" \
   -e LOOKBACK_DAYS=1 \
   -v /path/to/data:/data \
-  ghcr_or_docker_user/njdig-discord-rs:latest
+  rafaelwastaken/njdig-discord-rs:latest
 ```
 
 You can also mount `config.toml` (see `config.example.toml`) and pass `-e CONFIG_FILE=/data/config.toml`.

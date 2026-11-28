@@ -94,7 +94,7 @@ pub struct Cli {
     #[arg(long = "delivery-method", env = "FILTER_DELIVERY_METHODS", value_delimiter = ',')]
     pub delivery_methods: Vec<String>,
 
-    #[arg(long = "attachment", env = "FILTER_ATTACHMENTS", value_delimiter = ',')]
+    #[arg(long = "attachment", env = "FILTER_ATTACHMENT", value_delimiter = ',')]
     pub attachments: Vec<String>,
 
     #[arg(long = "street-number", visible_alias = "dig-address", env = "FILTER_STREET_NUMBERS", value_delimiter = ',')]
@@ -115,7 +115,7 @@ pub struct Cli {
     #[arg(long = "range", env = "FILTER_RANGES", value_delimiter = ',')]
     pub ranges: Vec<String>,
 
-    #[arg(long = "sq", visible_alias = "section", env = "FILTER_SQS", value_delimiter = ',')]
+    #[arg(long = "sq", visible_alias = "section", env = "FILTER_SQ", value_delimiter = ',')]
     pub sqs: Vec<String>,
 
     #[arg(long = "quarter", env = "FILTER_QUARTERS", value_delimiter = ',')]
@@ -148,16 +148,16 @@ pub struct Cli {
     #[arg(long = "alt-name", env = "FILTER_ALT_NAMES", value_delimiter = ',')]
     pub alt_names: Vec<String>,
 
-    #[arg(long = "type-of-work", env = "FILTER_TYPE_OF_WORKS", value_delimiter = ',')]
+    #[arg(long = "type-of-work", env = "FILTER_TYPE_OF_WORK", value_delimiter = ',')]
     pub type_of_works: Vec<String>,
 
-    #[arg(long = "work-done-for", visible_alias = "working-for", env = "FILTER_WORK_DONE_FORS", value_delimiter = ',')]
+    #[arg(long = "work-done-for", visible_alias = "working-for", env = "FILTER_WORK_DONE_FOR", value_delimiter = ',')]
     pub work_done_fors: Vec<String>,
 
-    #[arg(long = "duration", env = "FILTER_DURATIONS", value_delimiter = ',')]
+    #[arg(long = "duration", env = "FILTER_DURATION", value_delimiter = ',')]
     pub durations: Vec<String>,
 
-    #[arg(long = "duration-time", env = "FILTER_DURATION_TIMES", value_delimiter = ',')]
+    #[arg(long = "duration-time", env = "FILTER_DURATION_TIME", value_delimiter = ',')]
     pub duration_times: Vec<String>,
 
     #[arg(long = "depth", env = "FILTER_DEPTHS", value_delimiter = ',')]
@@ -166,25 +166,25 @@ pub struct Cli {
     #[arg(long = "explosives", env = "FILTER_EXPLOSIVES", value_delimiter = ',')]
     pub explosives: Vec<String>,
 
-    #[arg(long = "right-of-way", env = "FILTER_RIGHT_OF_WAYS", value_delimiter = ',')]
+    #[arg(long = "right-of-way", env = "FILTER_RIGHT_OF_WAY", value_delimiter = ',')]
     pub right_of_ways: Vec<String>,
 
-    #[arg(long = "tunnel-bore", env = "FILTER_TUNNEL_BORES", value_delimiter = ',')]
+    #[arg(long = "tunnel-bore", env = "FILTER_TUNNEL_BORE", value_delimiter = ',')]
     pub tunnel_bores: Vec<String>,
 
-    #[arg(long = "area-marked", env = "FILTER_AREA_MARKEDS", value_delimiter = ',')]
+    #[arg(long = "area-marked", env = "FILTER_AREA_MARKED", value_delimiter = ',')]
     pub area_markeds: Vec<String>,
 
-    #[arg(long = "trenchless", env = "FILTER_TRENCHLESSES", value_delimiter = ',')]
+    #[arg(long = "trenchless", env = "FILTER_TRENCHLESS", value_delimiter = ',')]
     pub trenchlesses: Vec<String>,
 
-    #[arg(long = "plowing", env = "FILTER_PLOWINGS", value_delimiter = ',')]
+    #[arg(long = "plowing", env = "FILTER_PLOWING", value_delimiter = ',')]
     pub plowings: Vec<String>,
 
-    #[arg(long = "backhoe", env = "FILTER_BACKHOES", value_delimiter = ',')]
+    #[arg(long = "backhoe", env = "FILTER_BACKHOE", value_delimiter = ',')]
     pub backhoes: Vec<String>,
 
-    #[arg(long = "other", env = "FILTER_OTHERS", value_delimiter = ',')]
+    #[arg(long = "other", env = "FILTER_OTHER", value_delimiter = ',')]
     pub others: Vec<String>,
 
     #[arg(long = "job-number", env = "FILTER_JOB_NUMBERS", value_delimiter = ',')]
@@ -196,7 +196,7 @@ pub struct Cli {
     #[arg(long = "pn", visible_alias = "project-number", env = "FILTER_PROJECT_NUMBERS", value_delimiter = ',')]
     pub project_numbers: Vec<String>,
 
-    #[arg(long = "edop", visible_alias = "extent", env = "FILTER_EDOPS", value_delimiter = ',')]
+    #[arg(long = "edop", visible_alias = "extent", env = "FILTER_EDOP", value_delimiter = ',')]
     pub edops: Vec<String>,
 
     #[arg(long = "md-subcontractor-company", env = "FILTER_MD_SUB_COMPANIES", value_delimiter = ',')]
