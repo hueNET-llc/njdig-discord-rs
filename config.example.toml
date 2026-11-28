@@ -1,0 +1,78 @@
+# Optional TOML configuration file for njdig-discord-rs
+# Every filter supports multiple selections (arrays of values).
+
+state = "nj"
+lookback_days = 1
+# Optional explicit date range (MM/DD/YY); overrides lookback_days if both are set:
+# from_date = "11/27/26"
+# to_date = "11/28/26"
+
+# Ticket Type / Header (use --list-filters to see all state-specific codes)
+# NJ examples: "ALL", "1" (EMERGENCY), "2" (MISMARKED), "0" (ROUTINE), "3" (UNMARKED)
+headers = ["ALL"]
+
+# Transaction Type: "all", "cancel", "correct", "home", "remark", "update"
+trans_types = ["all"]
+
+# Counties (multi-select native JSON array; default ["Any County"])
+counties = ["Any County"]
+# counties = ["MIDDLESEX", "MONMOUTH"]
+
+# Delivery Methods: "phone", "fax", "web", "ivr", "xml", "mobile"
+# When omitted/empty, all 6 default to enabled ("Y"), matching the website.
+# delivery_methods = ["web", "xml"]
+
+# Quarter Sections: "ne", "nw", "se", "sw"
+# quarter_sections = ["ne", "nw"]
+
+# Boolean / Yes-No-Unknown filters (arrays allow multi-select):
+# attachments = ["Y"]
+# explosives = ["Y", "N", "?"]
+# right_of_way = ["Y"]
+# tunnel_bore = ["Y"]
+# area_marked = ["Y"]
+# trenchless = ["Y"]
+# plowing = ["Y"]
+# backhoe = ["Y"]
+# other = ["Y"]
+# edop = ["yes", "no"]
+
+# Text / Select filters (all support multiple selections):
+# ticket_numbers = []
+# street_numbers = []
+# street_names = []
+# cross_streets = []
+# city_places = ["NEW BRUNSWICK", "EDISON"]
+# townships = []
+# ranges = []
+# sqs = []
+# locations = []
+# remarks = []
+# contact_names = []
+# caller_ids = []
+# company_names = []
+# caller_phones = []
+# faxes = []
+# emails = []
+# alt_names = []
+# type_of_works = []
+# work_done_fors = []
+# durations = []
+# duration_times = []
+# depths = ["2FT", "3FT"]
+# job_numbers = []
+# work_order_numbers = []
+# project_numbers = []
+# md_subcontractor_companies = []
+# md_subcontractor_names = []
+# md_subcontractor_emails = []
+# meet_project_titles = []
+# meet_street_numbers = []
+# meet_street_names = []
+# meet_cross_streets = []
+# meet_cities = []
+# meet_counties = []
+# poly_points = []
+
+# Local post-filters (applied after fetching list + detail page):
+# local_filters = ["Detail - Notified Operators:~VERIZON", "city:NEWARK"]

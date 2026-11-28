@@ -1,0 +1,8 @@
+/target
+Cargo.lock
+.env
+*.env
+seen_tickets.json
+nj_seen_tickets.json
+config.toml
+.DS_Store

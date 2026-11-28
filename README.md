@@ -1,0 +1,44 @@
+# njdig-discord-rs
+
+Rust service that scrapes [NJ ITIC (`nj.itic.occinc.com`)](https://nj.itic.occinc.com/ticketSearchAndStatus?db=NJ#) for new dig requests, fetches full ticket details (`SearchByStateTicketView`), and posts rich embeds to a Discord webhook.
+
+## Features
+
+- Queries the site's `ticketSearchAndStatus2` JSON API and `SearchByStateTicketView` detail endpoint directly (no browser needed).
+- Supports **every filter option** on the search form, with **multiple selections per filter**:
+  - `county` (`co`) and `meet-county` (`meetco`) are sent natively as JSON arrays.
+  - All other server-side filters (e.g. `header`, `trans-type`, `city-place`, `company-name`, `type-of-work`, `depth`, `explosives`, etc.) expand into deduplicated query combinations.
+  - `delivery-method` (`phone`, `fax`, `web`, `ivr`, `xml`, `mobile`) and `quarter` (`ne`, `nw`, `se`, `sw`) checkbox groups accept multiple selections.
+  - `--local-filter` supports `field:substr`, `field:=exact`, and `field:~regex` across both list and detail fields (OR within the same field, AND across different fields).
+- Persists seen tickets in `seen_tickets.json` (atomic writes) with Discord `429` rate-limit backoff.
+- Multi-arch Docker image (`linux/amd64`, `linux/arm64`) with GitHub Actions workflows for `master` (`:latest`) and `dev` (`:dev`) on self-hosted runners.
+
+## Usage
+
+```bash
+# Discover all live filter options (headers, counties, depths, transaction types, etc.)
+cargo run -- --list-filters
+
+# Dry-run with multi-select filters
+cargo run -- --dry-run --county HUDSON --county BERGEN --header 1 --header 0 --lookback-days 2
+
+# Run continuously posting to Discord
+DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..." \
+  cargo run -- --county MIDDLESEX --county MONMOUTH
+```
+
+## Docker
+
+```bash
+docker run -d \
+  --name njdig-discord-rs \
+  --restart unless-stopped \
+  -e DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..." \
+  -e FILTER_COUNTIES="HUDSON,BERGEN" \
+  -e FILTER_HEADERS="1,0" \
+  -e LOOKBACK_DAYS=1 \
+  -v /path/to/data:/data \
+  ghcr_or_docker_user/njdig-discord-rs:latest
+```
+
+You can also mount `config.toml` (see `config.example.toml`) and pass `-e CONFIG_FILE=/data/config.toml`.
