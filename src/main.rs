@@ -38,6 +38,24 @@ fn save_seen(path: &Path, store: &SeenStore) -> Result<()> {
     Ok(())
 }
 
+fn prune_seen(store: &mut SeenStore, retention_days: i64, lookback_days: i64) -> usize {
+    if retention_days <= 0 {
+        return 0;
+    }
+    let effective_days = retention_days.max(lookback_days.max(0) + 2);
+    let cutoff = Utc::now().timestamp() - effective_days * 86_400;
+    let before = store.tickets.len();
+    store.tickets.retain(|_, entry| entry.forwarded_at >= cutoff);
+    let pruned = before.saturating_sub(store.tickets.len());
+    if pruned > 0 {
+        info!(
+            "Pruned {} expired seen ticket(s) older than {} day(s)",
+            pruned, effective_days
+        );
+    }
+    pruned
+}
+
 async fn run_pass(
     itic: &IticClient,
     discord_client: &Client,
@@ -56,8 +74,14 @@ async fn run_pass(
         })
         .collect();
 
+    let mut new_saved = !cli.dry_run
+        && prune_seen(seen, cli.seen_retention_days, filters.lookback_days) > 0;
+
     if unseen.is_empty() {
         info!("No new tickets.");
+        if new_saved {
+            save_seen(&cli.seen_file, seen)?;
+        }
         return Ok(());
     }
 
@@ -69,7 +93,6 @@ async fn run_pass(
         vec![None; unseen.len()]
     };
 
-    let mut new_saved = false;
     for (summary, detail) in unseen.into_iter().zip(details.into_iter()) {
         let key = summary.dedup_key(cli.track_revisions);
         let full = FullTicket { summary, detail };

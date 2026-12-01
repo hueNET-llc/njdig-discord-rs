@@ -46,6 +46,10 @@ pub struct Cli {
     #[arg(long, env = "SEEN_FILE", default_value = "seen_tickets.json")]
     pub seen_file: PathBuf,
 
+    /// Days to retain seen ticket IDs before pruning (0 = keep forever)
+    #[arg(long, env = "SEEN_RETENTION_DAYS", default_value_t = 30)]
+    pub seen_retention_days: i64,
+
     /// Rolling lookback days when --from-date / --to-date are not set (0 = today only)
     #[arg(long, env = "LOOKBACK_DAYS", default_value_t = 1)]
     pub lookback_days: i64,
