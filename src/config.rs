@@ -2,7 +2,7 @@ use anyhow::{Context, Result};
 use chrono::{Duration, Utc};
 use chrono_tz::America::New_York;
 use clap::Parser;
-use regex::Regex;
+use regex::{Regex, RegexBuilder};
 use serde::Deserialize;
 use std::collections::{BTreeMap, HashMap};
 use std::path::PathBuf;
@@ -240,6 +240,16 @@ pub struct Cli {
     /// Local post-filter: field:substr, field:=exact, field:~regex (repeatable; same field OR'd, different fields AND'd)
     #[arg(long = "local-filter", env = "LOCAL_FILTERS", value_delimiter = ';')]
     pub local_filters: Vec<String>,
+
+    /// Regex-to-message rules: REGEX=>MESSAGE (or REGEX=MESSAGE), repeatable or ';'-separated in MENTION_RULES
+    #[arg(long = "mention-rule", env = "MENTION_RULES", value_delimiter = ';')]
+    pub mention_rules: Vec<String>,
+}
+
+#[derive(Debug, Clone, Deserialize)]
+pub struct MentionRuleConfig {
+    pub pattern: String,
+    pub content: String,
 }
 
 #[derive(Debug, Clone, Default, Deserialize)]
@@ -305,6 +315,7 @@ pub struct FileConfig {
     pub poly_points: Vec<String>,
     pub extra_params: BTreeMap<String, Vec<String>>,
     pub local_filters: Vec<String>,
+    pub mention_rules: Vec<MentionRuleConfig>,
 }
 
 #[derive(Debug, Clone)]
@@ -321,6 +332,12 @@ pub struct LocalFilterRule {
 }
 
 #[derive(Debug, Clone)]
+pub struct MentionRule {
+    pub regex: Regex,
+    pub content: String,
+}
+
+#[derive(Debug, Clone)]
 pub struct EffectiveFilters {
     pub state: String,
     pub from_date: Option<String>,
@@ -333,6 +350,7 @@ pub struct EffectiveFilters {
     pub single_value_dims: Vec<(String, Vec<String>)>,
     pub poly_points: Vec<String>,
     pub local_rules_by_field: HashMap<String, Vec<LocalFilterRule>>,
+    pub mention_rules: Vec<MentionRule>,
 }
 
 fn pick_vec(cli_vals: &[String], file_vals: &[String]) -> Vec<String> {
@@ -446,6 +464,19 @@ pub fn load_effective_filters(cli: &Cli) -> Result<EffectiveFilters> {
             .push(rule);
     }
 
+    let mut mention_rules = Vec::new();
+    if !cli.mention_rules.is_empty() {
+        for item in &cli.mention_rules {
+            if !item.trim().is_empty() {
+                mention_rules.push(parse_mention_rule(item)?);
+            }
+        }
+    } else {
+        for mr in &fc.mention_rules {
+            mention_rules.push(compile_mention_rule(&mr.pattern, &mr.content)?);
+        }
+    }
+
     Ok(EffectiveFilters {
         state,
         from_date: cli.from_date.clone().or(fc.from_date),
@@ -458,7 +489,36 @@ pub fn load_effective_filters(cli: &Cli) -> Result<EffectiveFilters> {
         single_value_dims: dims,
         poly_points,
         local_rules_by_field,
+        mention_rules,
     })
+}
+
+fn compile_mention_rule(pattern: &str, content: &str) -> Result<MentionRule> {
+    let pat = pattern.trim();
+    let msg = content.trim();
+    if pat.is_empty() || msg.is_empty() {
+        anyhow::bail!("Mention rule must have non-empty regex pattern and message content");
+    }
+    let regex = RegexBuilder::new(pat)
+        .case_insensitive(true)
+        .build()
+        .with_context(|| format!("Invalid regex in mention rule: '{pat}'"))?;
+    Ok(MentionRule {
+        regex,
+        content: msg.to_string(),
+    })
+}
+
+fn parse_mention_rule(spec: &str) -> Result<MentionRule> {
+    if let Some((pat, msg)) = spec.split_once("=>") {
+        compile_mention_rule(pat, msg)
+    } else if let Some((pat, msg)) = spec.split_once('=') {
+        compile_mention_rule(pat, msg)
+    } else {
+        anyhow::bail!(
+            "Malformed mention rule '{spec}' (expected REGEX=>MESSAGE or REGEX=MESSAGE)"
+        );
+    }
 }
 
 fn parse_local_filter(spec: &str) -> Result<LocalFilterRule> {
@@ -660,5 +720,23 @@ impl EffectiveFilters {
             }
         }
         true
+    }
+
+    pub fn resolve_mention_content(&self, ticket: &crate::models::FullTicket) -> Option<String> {
+        if self.mention_rules.is_empty() {
+            return None;
+        }
+        let haystack = ticket.searchable_text();
+        let mut matched: Vec<String> = Vec::new();
+        for rule in &self.mention_rules {
+            if rule.regex.is_match(&haystack) && !matched.contains(&rule.content) {
+                matched.push(rule.content.clone());
+            }
+        }
+        if matched.is_empty() {
+            None
+        } else {
+            Some(matched.join(" "))
+        }
     }
 }

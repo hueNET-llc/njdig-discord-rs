@@ -101,10 +101,12 @@ async fn run_pass(
             continue;
         }
 
+        let mention_content = filters.resolve_mention_content(&full);
+
         if cli.dry_run {
             let s = &full.summary;
             println!(
-                "[DRY-RUN] #{} (rev {}) | {} | {} | {}, {} | {} | ops={}",
+                "[DRY-RUN] #{} (rev {}) | {} | {} | {}, {} | {} | ops={}{}",
                 s.display_number(),
                 s.rev_no,
                 s.tkt_type,
@@ -114,7 +116,11 @@ async fn run_pass(
                 s.county,
                 full.detail
                     .as_ref()
-                    .map_or(0, |d| d.notified_operators.len())
+                    .map_or(0, |d| d.notified_operators.len()),
+                mention_content
+                    .as_deref()
+                    .map(|m| format!(" | content={m:?}"))
+                    .unwrap_or_default()
             );
             continue;
         }
@@ -124,8 +130,14 @@ async fn run_pass(
             .as_deref()
             .context("Missing --webhook-url / DISCORD_WEBHOOK_URL")?;
 
-        match discord::post_ticket_to_discord(discord_client, webhook_url, &cli.base_url, &full)
-            .await
+        match discord::post_ticket_to_discord(
+            discord_client,
+            webhook_url,
+            &cli.base_url,
+            &full,
+            mention_content.as_deref(),
+        )
+        .await
         {
             Ok(()) => {
                 info!("Posted ticket {} to Discord", key);

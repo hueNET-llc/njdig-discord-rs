@@ -76,3 +76,8 @@ counties = ["Any County"]
 
 # Local post-filters (applied after fetching list + detail page):
 # local_filters = ["Detail - Notified Operators:~VERIZON", "city:NEWARK"]
+
+# Regex-to-message content rules (case-insensitive across all ticket fields):
+# [[mention_rules]]
+# pattern = "Waterloo Rd"
+# content = "<@123456789012345678>"

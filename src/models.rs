@@ -182,6 +182,61 @@ impl FullTicket {
 
         None
     }
+
+    /// Concatenate all summary, extra, and detail fields into a single searchable string.
+    pub fn searchable_text(&self) -> String {
+        let s = &self.summary;
+        let mut parts: Vec<String> = vec![
+            s.display_number(),
+            s.rev_no.to_string(),
+            s.tkt_type.clone(),
+            s.db.clone(),
+            s.county.clone(),
+            s.city.clone(),
+            s.addr1.clone(),
+            s.addr3.clone(),
+            s.company_name.clone(),
+            s.cont_name.clone(),
+            s.type_of_work.clone(),
+            s.type_work.clone(),
+            s.work_done_for.clone(),
+            s.depth.clone(),
+            s.duration.clone(),
+            s.explosives.clone(),
+            s.right_of_way.clone(),
+            s.tm_call_str.clone(),
+            s.tm_rev.clone(),
+            s.tm_begin_work.clone(),
+        ];
+
+        for v in s.extra.values() {
+            match v {
+                serde_json::Value::String(st) if !st.is_empty() => parts.push(st.clone()),
+                serde_json::Value::Null => {}
+                other => parts.push(other.to_string()),
+            }
+        }
+
+        if let Some(detail) = &self.detail {
+            for v in detail.fields.values() {
+                if !v.is_empty() {
+                    parts.push(v.clone());
+                }
+            }
+            for op in &detail.notified_operators {
+                parts.push(format!("{} {} {} {}", op.district, op.company, op.phone, op.status));
+            }
+            if let Some(cb) = &detail.canceled_by {
+                parts.push(cb.clone());
+            }
+        }
+
+        parts
+            .into_iter()
+            .filter(|p| !p.trim().is_empty())
+            .collect::<Vec<_>>()
+            .join("\n")
+    }
 }
 
 #[derive(Debug, Clone, Deserialize)]

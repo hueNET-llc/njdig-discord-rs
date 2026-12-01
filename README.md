@@ -63,6 +63,49 @@ You can also mount `config.toml` (see `config.example.toml`) and pass `-e CONFIG
 | `TRACK_REVISIONS` | `bool` | No | `true` | Track ticket revisions (`msgNo:revNo`) instead of only `msgNo` |
 | `FETCH_DETAILS` | `bool` | No | `true` | Fetch `SearchByStateTicketView` detail pages for richer embeds and filtering |
 | `LOCAL_FILTERS` | `str` | No | — | `;`-separated local post-filters (`field:substr`, `field:=exact`, `field:~regex`) |
+| `MENTION_RULES` | `str` | No | — | `;`-separated regex-to-message rules (`REGEX=>MESSAGE` or `REGEX=MESSAGE`) |
 | `RUST_LOG` | `str` | No | `info` | Logging filter level (`error`, `warn`, `info`, `debug`, `trace`) |
 
 For all search-form `FILTER_*` environment variables (comma-separated for multi-select), run `njdig-discord-rs --list-filters`.
+
+## Mention / Message Content Rules
+
+You can set Discord message `content` (for example, pinging a user `<@USER_ID>` or role `<@&ROLE_ID>`) whenever **any field** in a ticket (street, cross street, municipality, company, working-for, remarks, notified operators, etc.) matches a regex.
+
+- Regexes are **case-insensitive** by default (use `(?-i)` inside a pattern if you need case-sensitive matching).
+- Multiple rules are supported. If more than one rule matches the same ticket, their message contents are joined with spaces (deduplicated).
+- Format: `REGEX=>MESSAGE` (or `REGEX=MESSAGE`; `=>` is recommended if your regex contains `=`).
+
+### Docker / Environment Variable (`MENTION_RULES`)
+Separate multiple rules with `;`:
+
+```bash
+docker run -d \
+  --name njdig-discord-rs \
+  --restart unless-stopped \
+  -e DISCORD_WEBHOOK_URL="https://discord.com/api/webhooks/..." \
+  -e FILTER_COUNTIES="MORRIS,SUSSEX" \
+  -e MENTION_RULES="Waterloo Rd=><@123456789012345678>;Gold Mine Rd=><@&123456789012345678> Emergency check" \
+  -v /path/to/data:/data \
+  rafaelwastaken/njdig-discord-rs:latest
+```
+
+### CLI (`--mention-rule`)
+Repeat `--mention-rule` for each rule:
+
+```bash
+njdig-discord-rs \
+  --mention-rule "Waterloo Rd=><@123456789012345678>" \
+  --mention-rule "EMERGENCY=><@&123456789012345678>"
+```
+
+### TOML Config (`config.toml`)
+```toml
+[[mention_rules]]
+pattern = "Waterloo Rd"
+content = "<@123456789012345678>"
+
+[[mention_rules]]
+pattern = "EMERGENCY"
+content = "<@&123456789012345678>"
+```

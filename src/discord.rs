@@ -17,6 +17,7 @@ pub async fn post_ticket_to_discord(
     webhook_url: &str,
     base_url: &str,
     ticket: &FullTicket,
+    content: Option<&str>,
 ) -> Result<()> {
     let s = &ticket.summary;
     let ticket_no = s.display_number();
@@ -155,7 +156,7 @@ pub async fn post_ticket_to_discord(
     // Discord allows at most 25 fields per embed
     fields.truncate(25);
 
-    let payload = json!({
+    let mut payload = json!({
         "username": "NJ Dig Scraper",
         "embeds": [{
             "title": truncate(&title, 256),
@@ -164,6 +165,9 @@ pub async fn post_ticket_to_discord(
             "fields": fields
         }]
     });
+    if let Some(msg) = content.map(str::trim).filter(|m| !m.is_empty()) {
+        payload["content"] = json!(truncate(msg, 2000));
+    }
 
     for attempt in 1..=5 {
         let resp = client
