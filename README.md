@@ -44,3 +44,25 @@ docker run -d \
 ```
 
 You can also mount `config.toml` (see `config.example.toml`) and pass `-e CONFIG_FILE=/data/config.toml`.
+
+## Environment Variables
+
+| Name | Type | Required | Default | Description |
+| ---- | ---- | -------- | ------- | ----------- |
+| `DISCORD_WEBHOOK_URL` | `str` | **Yes** | — | Discord webhook URL (not required for `--list-filters` or `--dry-run`) |
+| `CONFIG_FILE` | `str` | No | — | Optional path to a TOML configuration file |
+| `STATE` | `str` | No | `nj` | State / database code (e.g. `nj`, `ny`, `dc`, `de`, `pa`, `emd`, `wmd`) |
+| `ITIC_BASE_URL` | `str` | No | `https://nj.itic.occinc.com` | Base URL of the ITIC ticket search application |
+| `SCRAPE_INTERVAL` | `int` | No | `300` | Poll interval in seconds (minimum `10` in loop mode) |
+| `REQUEST_TIMEOUT` | `int` | No | `30` | HTTP request timeout in seconds |
+| `SEEN_FILE` | `str` | No | `seen_tickets.json` | Path to JSON file persisting seen ticket IDs (`/data/seen_tickets.json` in Docker) |
+| `SEEN_RETENTION_DAYS` | `int` | No | `30` | Days to retain seen ticket IDs before pruning (`0` = keep forever) |
+| `LOOKBACK_DAYS` | `int` | No | `1` | Rolling lookback days when `FROM_DATE`/`TO_DATE` are unset (`0` = today only) |
+| `FROM_DATE` | `str` | No | — | Explicit search start date (`MM/DD/YY`) |
+| `TO_DATE` | `str` | No | — | Explicit search end date (`MM/DD/YY`) |
+| `TRACK_REVISIONS` | `bool` | No | `true` | Track ticket revisions (`msgNo:revNo`) instead of only `msgNo` |
+| `FETCH_DETAILS` | `bool` | No | `true` | Fetch `SearchByStateTicketView` detail pages for richer embeds and filtering |
+| `LOCAL_FILTERS` | `str` | No | — | `;`-separated local post-filters (`field:substr`, `field:=exact`, `field:~regex`) |
+| `RUST_LOG` | `str` | No | `info` | Logging filter level (`error`, `warn`, `info`, `debug`, `trace`) |
+
+For all search-form `FILTER_*` environment variables (comma-separated for multi-select), run `njdig-discord-rs --list-filters`.
