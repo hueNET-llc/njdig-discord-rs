@@ -30,7 +30,13 @@ pub async fn post_ticket_to_discord(
     );
 
     let cancelled = ticket.detail.as_ref().is_some_and(|d| d.cancelled);
-    let tkt_type = if s.tkt_type.is_empty() {
+    let detail_type = ticket.get_field("detail - type").unwrap_or_default();
+    let is_emergency = s.emergency
+        || s.tkt_type.to_uppercase().contains("EMERGENCY")
+        || detail_type.to_uppercase().contains("EMERGENCY");
+    let tkt_type = if !detail_type.is_empty() {
+        detail_type.as_str()
+    } else if s.tkt_type.is_empty() {
         "DIG REQUEST"
     } else {
         s.tkt_type.as_str()
@@ -38,7 +44,7 @@ pub async fn post_ticket_to_discord(
 
     let color: u32 = if cancelled {
         0x7F8C8D
-    } else if s.emergency || tkt_type.eq_ignore_ascii_case("EMERGENCY") {
+    } else if is_emergency {
         0xE74C3C
     } else if tkt_type.eq_ignore_ascii_case("ROUTINE") {
         0x3498DB
@@ -93,6 +99,22 @@ pub async fn post_ticket_to_discord(
         .get_field("nearest intersecting street")
         .unwrap_or_default();
     push_field("Nearest Cross Street", cross, true);
+
+    if let Some(cross2) = ticket.get_field("second intersecting street") {
+        push_field("Second Cross Street", cross2, true);
+    }
+
+    if let Some(duration) = ticket.get_field("duration") {
+        push_field("Duration", duration, true);
+    }
+
+    if let Some(explosives) = ticket.get_field("explosives") {
+        push_field("Explosives", explosives, true);
+    }
+
+    if let Some(marked) = ticket.get_field("area marked") {
+        push_field("Area Marked", marked, true);
+    }
 
     push_field("Call Date", s.tm_call_str.clone(), true);
     push_field("Rev Date", s.tm_rev.clone(), true);

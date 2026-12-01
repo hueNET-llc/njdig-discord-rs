@@ -278,6 +278,22 @@ pub fn parse_detail_html(html: &str) -> TicketDetail {
     let tr_sel = Selector::parse("tr").unwrap();
     let cell_sel = Selector::parse("th, td").unwrap();
     let label_sel = Selector::parse("label, strong, b").unwrap();
+    let comment_row_sel = Selector::parse("div.row.comments").unwrap();
+    let header_sel = Selector::parse("span.body-header-black").unwrap();
+    let value_sel = Selector::parse("span.body-text-dark-grey").unwrap();
+
+    // Parse Bootstrap .row.comments KV rows used by SearchByStateTicketView
+    for row in doc.select(&comment_row_sel) {
+        if let (Some(h), Some(v)) = (row.select(&header_sel).next(), row.select(&value_sel).next()) {
+            let key = normalize_ws(&h.text().collect::<String>())
+                .trim_end_matches(':')
+                .to_string();
+            let val = normalize_ws(&v.text().collect::<String>());
+            if !key.is_empty() && !val.is_empty() {
+                detail.fields.entry(key).or_insert(val);
+            }
+        }
+    }
 
     // Parse table rows: notified operators (4 columns) and 2-col KV rows
     for tr in doc.select(&tr_sel) {

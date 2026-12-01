@@ -170,8 +170,11 @@ impl FullTicket {
                 return Some(detail.cancelled.to_string());
             }
             let stripped = field_lower.strip_prefix("detail - ").unwrap_or(field_lower);
+            let stripped_norm = stripped.replace('_', " ");
+            let field_norm = field_lower.replace('_', " ");
             for (k, v) in &detail.fields {
-                if k.to_lowercase() == stripped || k.to_lowercase() == field_lower {
+                let k_norm = k.to_lowercase().replace('_', " ");
+                if k_norm == stripped_norm || k_norm == field_norm {
                     return Some(v.clone());
                 }
             }
