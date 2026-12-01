@@ -139,10 +139,7 @@ pub async fn post_ticket_to_discord(
             "title": truncate(&title, 256),
             "url": detail_url,
             "color": color,
-            "fields": fields,
-            "footer": {
-                "text": format!("NJ ITIC ({})", state.to_uppercase())
-            }
+            "fields": fields
         }]
     });
 
